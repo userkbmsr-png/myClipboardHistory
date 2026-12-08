@@ -27,17 +27,16 @@ Imports Microsoft.Win32
 <Assembly: AssemblyDescription("my Clipboard History")>
 <Assembly: AssemblyCompany("atisoro")>
 <Assembly: AssemblyProduct(Program.AppName)>
-<Assembly: AssemblyCopyright("Copyright © 2020")>
+<Assembly: AssemblyCopyright("Copyright © 2020-2026")>
 <Assembly: ComVisible(False)>
 <Assembly: AssemblyVersion("1.4.0.0")>
-<Assembly: AssemblyFileVersion("1.4.2026.1128")>
+<Assembly: AssemblyFileVersion("1.4.2026.1207")>
 
 ' ============================================================================
 '  PUNCT DE INTRARE
 ' ============================================================================
 Public Module Program
 
-    ' Numele folosit pentru folderul de pe Desktop, jurnal, setari si pornirea cu Windows.
     Public Const AppName As String = "my Clipboard History"
     Private Declare Function SetProcessDPIAware Lib "user32.dll" () As Boolean
 
@@ -78,8 +77,6 @@ Friend NotInheritable Class Res
     Private Sub New()
     End Sub
 
-    ' Culori cercuri: verde = activ (play), rosu = oprit (stop). Vrei invers? Schimba doar cele doua valori
-    ' (iconita MyCH.ico a exe-ului se genereaza separat, din acelasi SVG).
     Public Const ColActive As String = "#059e05"
     Public Const ColPaused As String = "#ff0000"
 
@@ -203,7 +200,6 @@ Friend NotInheritable Class SvgRenderer
         Return bmp
     End Function
 
-    ' Icon din SVG. Handle-ul trebuie eliberat cu DestroyIcon la iesire.
     Public Shared Function ToIcon(svg As String, size As Integer) As Icon
         Using bmp As Bitmap = Render(svg, size)
             Return Icon.FromHandle(bmp.GetHicon())
@@ -258,8 +254,6 @@ Friend NotInheritable Class SvgRenderer
         Return Color.FromArgb(a, c.R, c.G, c.B)
     End Function
 
-    ' ---------------------------------------------------------------- stil ---
-    ' Valoare din style="..." (are prioritate) sau din atribut; Nothing daca lipseste.
     Private Shared Function Prop(el As XmlElement, name As String) As String
         If el.HasAttribute("style") Then
             For Each decl As String In el.GetAttribute("style").Split(";"c)
@@ -762,7 +756,7 @@ Public Class MyCH
 
         mnudeschid.Enabled = True
         NotifyIcon1.Visible = True
-        Notify("Control CapsLock => .txt", ToolTipIcon.Info, True)
+        Notify("Control CapsLock ↪️ .txt", ToolTipIcon.Info, True)
     End Sub
 
     Private Sub BuildUi(sm As Integer)
@@ -792,7 +786,7 @@ Public Class MyCH
         NotifyIcon1.BalloonTipIcon = ToolTipIcon.Info
         NotifyIcon1.ContextMenuStrip = ContextMenuStrip1
         NotifyIcon1.Icon = icoActive
-        NotifyIcon1.Text = "Control CapsLock=> .txt"
+        NotifyIcon1.Text = "Control CapsLock ↪️ .txt"
 
         ' ---- controale fereastra setari ----
         Label1 = New Label()
@@ -898,19 +892,18 @@ Public Class MyCH
         ApplyMonitorState()
     End Sub
 
-    ' Iconita / textul meniului / hotkey-ul in functie de Activ1 (la start si la pauza)
     Private Sub ApplyMonitorState()
         Dim en As Boolean = (settings.Limba = "en-US")
         If Activ1 Then
             SetHotkey(True)
             NotifyIcon1.Icon = icoActive
-            NotifyIcon1.Text = "Control CapsLock=> .txt"
+            NotifyIcon1.Text = "Control CapsLock ↪️ .txt"
             mnupauza.Image = bmpActive
             mnupauza.Text = If(en, "&Monitor On", "&Monitor Activ")
         Else
             SetHotkey(False)
             NotifyIcon1.Icon = icoPaused
-            NotifyIcon1.Text = "Control CapsLock=> Ø"
+            NotifyIcon1.Text = "Control CapsLock ⛔ .txt"
             mnupauza.Image = bmpPaused
             mnupauza.Text = If(en, "&Monitor Off", "&Monitor Inactiv")
         End If
@@ -977,7 +970,7 @@ Public Class MyCH
     End Sub
 
     Private Sub Label2_Click(sender As Object, e As EventArgs) Handles Label2.Click
-        OpenShell("http://atis.us.to")
+        OpenShell("https://atisoro10.github.io/atisoro.github.io/")
     End Sub
 
     Protected Overrides Function ProcessCmdKey(ByRef msg As Message, keyData As Keys) As Boolean
@@ -988,7 +981,6 @@ Public Class MyCH
         Return MyBase.ProcessCmdKey(msg, keyData)
     End Function
 
-    ' X-ul / Alt+F4 pe fereastra de setari doar o ascunde; iesirea se face din meniu (Exit)
     Private Sub MyCH_FormClosing(sender As Object, e As FormClosingEventArgs) Handles Me.FormClosing
         If e.CloseReason = CloseReason.UserClosing Then
             e.Cancel = True
@@ -1004,7 +996,6 @@ Public Class MyCH
         End Try
     End Sub
 
-    ' Pornire cu Windows: cheia Run din registrul utilizatorului (nu mai e nevoie de COM)
      Private Sub ApplyStartup(enable As Boolean)
         Try
             Using key As RegistryKey = Registry.CurrentUser.OpenSubKey("Software\Microsoft\Windows\CurrentVersion\Run", True)
@@ -1021,7 +1012,6 @@ Public Class MyCH
         End Try
     End Sub
     
-       ' Balon in tray. Erorile (always:=True) apar indiferent de setarea "Notificari".
     Private Sub Notify(text As String, icon As ToolTipIcon, Optional always As Boolean = False)
         If Not always AndAlso Not settings.Notificari Then Return
         NotifyIcon1.BalloonTipTitle = Program.AppName
@@ -1085,7 +1075,7 @@ Public Class MyCH
             End If
 
             If text.Length = 0 Then
-                Notify(msgNimic & Environment.NewLine & ":-(", ToolTipIcon.Error)
+                Notify(msgNimic & Environment.NewLine & "🧐", ToolTipIcon.Error)
                 Return
             End If
 
@@ -1096,7 +1086,7 @@ Public Class MyCH
             IO.File.AppendAllText(filePath, header & text & Environment.NewLine, utf8Bom)
 
             WriteLog(fileName, text, filePath)
-            Notify("+ in " & tJurnal & " = " & text.Length & Environment.NewLine & ":-)", ToolTipIcon.Info)
+            Notify("+ in " & tJurnal & " = " & text.Length & Environment.NewLine & "😃", ToolTipIcon.Info)
         Catch ex As Exception
             Notify(ex.Message, ToolTipIcon.Error, True)
         Finally
@@ -1194,7 +1184,6 @@ Public Class MyCH
     Private Shared Function GetWindowThreadProcessId(hWnd As IntPtr, ByRef processId As UInteger) As UInteger
     End Function
 
-    ' Creste de fiecare data cand se schimba clipboardul (chiar daca textul e identic)
     <DllImport("user32.dll")>
     Private Shared Function GetClipboardSequenceNumber() As UInteger
     End Function

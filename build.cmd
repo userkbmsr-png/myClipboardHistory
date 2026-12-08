@@ -1,5 +1,4 @@
 @echo off
-rem Compileaza MyCH.vb -> MyCH.exe cu compilatorul VB din Windows (.NET Framework 4.x)
 setlocal
 set VBC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\vbc.exe
 if not exist "%VBC%" set VBC=%WINDIR%\Microsoft.NET\Framework\v4.0.30319\vbc.exe
@@ -11,4 +10,4 @@ if exist MyCH.ico set ICON=/win32icon:MyCH.ico
 if errorlevel 1 (echo. & echo EROARE la compilare & pause & exit /b 1)
 echo.
 echo OK: %~dp0MyCH.exe
-pause
+exit /b 0
